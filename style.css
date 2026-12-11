@@ -701,3 +701,14 @@ main { display: block; max-width: 1180px; margin: 0 auto; padding: 8px 14px 40px
   .size .lbl { font-size: .7rem; padding: 1px 7px; }
   .card.featured::after { font-size: .58rem; padding: 1px 7px; inset-inline-start: 7px; }
 }
+
+@media (max-width: 359px) {
+  .size { flex-wrap: nowrap; gap: 4px; }
+  .size .lbl { font-size: .64rem; padding: 0 5px; }
+  .val { font-size: .78rem; gap: 2px; }
+  .val small { font-size: .5rem; }
+  .btn-add { padding: 3px 8px; font-size: .7rem; }
+  .stepper button { width: 20px; height: 20px; font-size: .8rem; }
+  .stepper span { min-width: 16px; font-size: .78rem; }
+  .card .name { font-size: .8rem; }
+}
