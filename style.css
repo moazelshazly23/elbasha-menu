@@ -716,10 +716,6 @@ main { display: block; max-width: 1180px; margin: 0 auto; padding: 8px 14px 40px
 /* نصوص الأصناف تتلف لوحدها على الشاشات الضيقة، وزرار الرجوع لفوق ميقعدش فوق الأسماء */
 @media (max-width: 619px) {
   .card .name, .card .desc, .row .rn { overflow-wrap: anywhere; word-break: break-word; }
-  .totop {
-    top: calc(var(--nav-h) + 21px); bottom: auto;
-    inset-inline-start: 8px; width: 38px; height: 38px; font-size: 1rem;
-    transform: translateY(-8px);
-  }
-  .totop.show { transform: none; }
-                    }
+  /* زرار الرجوع لفوق بيتشال على الموبايل: كان بيغطي أسماء الأصناف، وشريط الأقسام فوق بيوصل لأي قسم */
+  .totop { display: none; }
+    }
