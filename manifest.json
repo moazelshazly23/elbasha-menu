@@ -1,0 +1,27 @@
+{
+  "name": "مشويات الباشا – EL BASHA GRILL",
+  "short_name": "مشويات الباشا",
+  "description": "المنيو الإلكتروني لمشويات الباشا – صواني، مشاوي، بيتزا، كريب، فطير، سندوتشات وسماش ساندوتش.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0807",
+  "theme_color": "#0b0807",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "433x504",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.webp",
+      "sizes": "433x504",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

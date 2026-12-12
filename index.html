@@ -6,10 +6,15 @@
   <title>مشويات الباشا – EL BASHA GRILL | المنيو</title>
   <meta name="description" content="المنيو الإلكتروني لمشويات الباشا – EL BASHA GRILL: صواني، مشاوي، بيتزا، كريب، فطير، سندوتشات وسماش ساندوتش. اختر أصنافك وأرسل طلبك على واتساب.">
   <meta name="theme-color" content="#0b0807">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مشويات الباشا">
   <meta property="og:title" content="مشويات الباشا – EL BASHA GRILL">
   <meta property="og:description" content="مشويات الباشا... أنت الباشا">
   <meta property="og:image" content="logo.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <link rel="preload" as="image" href="logo.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +25,20 @@
 <body>
 
   <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- شريط حالة المطعم + تثبيت التطبيق -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="store-status" id="storeStatus" aria-live="polite">
+        <span class="st-dot" aria-hidden="true"></span>
+        <span class="st-text">جاري التحقق من مواعيد العمل…</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="tb-btn" id="reorderTopBtn" hidden>↻ إعادة آخر طلب</button>
+        <button type="button" class="tb-btn install" id="installPwaBtn" hidden>📲 تثبيت التطبيق</button>
+      </div>
+    </div>
+  </div>
 
   <header class="hero" id="top">
     <canvas class="sparks" id="sparks-hero" aria-hidden="true"></canvas>
@@ -115,8 +134,19 @@
       </header>
 
       <div class="d-body">
-        <p class="empty" id="emptyMsg">لم تضف أي صنف بعد. اضغط أضف على أي صنف من المنيو.</p>
+        <div class="empty-wrap" id="emptyMsg">
+          <p class="empty">لم تضف أي صنف بعد. اضغط أضف على أي صنف من المنيو.</p>
+          <button type="button" class="btn-reorder-empty" id="reorderEmptyBtn" hidden>↻ إعادة آخر طلب لك</button>
+        </div>
         <ul class="lines" id="lines"></ul>
+
+        <!-- مقترحات ذكية داخل السلة -->
+        <div class="upsell" id="upsellBox" hidden>
+          <div class="upsell-head">
+            <span>🔥 كمّل طلبك بـ...</span>
+          </div>
+          <div class="upsell-track" id="upsellList"></div>
+        </div>
 
         <div class="form" id="orderForm">
           <div class="seg" role="radiogroup" aria-label="نوع الطلب">
@@ -134,10 +164,71 @@
         <p class="fine">الإجمالي لا يشمل رسوم التوصيل (إن وجدت)</p>
         <p class="err" id="err" role="alert"></p>
         <button type="button" class="send" id="sendWa" disabled>إرسال الطلب على واتساب</button>
-        <button type="button" class="clear" id="clearCart">تفريغ الطلب</button>
+        <div class="d-foot-actions">
+          <button type="button" class="share-btn" id="shareCart" disabled>🔗 شارك الطلب مع صحابك</button>
+          <button type="button" class="clear" id="clearCart">تفريغ الطلب</button>
+        </div>
       </footer>
     </section>
   </div>
+
+  <!-- نافذة تخصيص الصنف قبل الإضافة -->
+  <div class="modal-wrap" id="customModal" aria-hidden="true">
+    <div class="backdrop" id="cmBackdrop"></div>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+      <div class="d-weave" aria-hidden="true"></div>
+      <header class="cm-head">
+        <div class="cm-head-info">
+          <h2 id="cmTitle">تخصيص الصنف</h2>
+          <p class="cm-desc" id="cmDesc" hidden></p>
+        </div>
+        <button type="button" class="d-close" id="cmClose">إغلاق</button>
+      </header>
+      <div class="cm-body">
+        <div class="cm-media" id="cmMedia" hidden>
+          <img id="cmImg" alt="">
+        </div>
+        <div class="cm-sec" id="cmSizesSec" hidden>
+          <h3>اختر الحجم / النوع</h3>
+          <div class="cm-sizes" id="cmSizes"></div>
+        </div>
+        <div class="cm-sec" id="cmAddonsSec">
+          <h3>إضافات مقترحة <small>(اختياري)</small></h3>
+          <div class="cm-addons" id="cmAddons"></div>
+        </div>
+        <div class="cm-sec">
+          <h3>ملاحظة خاصة بالصنف <small>(اختياري)</small></h3>
+          <input type="text" class="cm-note" id="cmNote" placeholder="مثال: بدون بصل، حار، زيادة صوص…">
+        </div>
+      </div>
+      <footer class="cm-foot">
+        <div class="cm-qty">
+          <button type="button" id="cmQtyDec" aria-label="إنقاص">−</button>
+          <span id="cmQtyVal">1</span>
+          <button type="button" id="cmQtyInc" aria-label="زيادة">+</button>
+        </div>
+        <button type="button" class="cm-add-btn" id="cmAddBtn">
+          <span>أضف للطلب</span>
+          <strong><b id="cmTotal">0</b> جنيه</strong>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- بانر استلام سلة مشتركة من صديق -->
+  <div class="shared-banner" id="sharedBanner" hidden role="dialog" aria-label="طلب مشترك">
+    <div class="sb-inner">
+      <p id="sbText">صاحبك شاركك طلب! تحب تضيفه لسلّتك؟</p>
+      <div class="sb-actions">
+        <button type="button" class="sb-btn primary" id="sbMerge">دمج مع طلبي</button>
+        <button type="button" class="sb-btn" id="sbReplace">استبدال طلبي</button>
+        <button type="button" class="sb-btn ghost" id="sbCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار سريع -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- صورة الصنف بالحجم الكبير -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="صورة الصنف">
